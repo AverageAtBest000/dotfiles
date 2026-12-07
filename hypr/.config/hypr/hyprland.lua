@@ -273,9 +273,16 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(terminal .. " nvim"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("android-studio"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("discord"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("chatgpt"))
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("ghostty"))
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("GTK_THEME=TokyoNight-KiCad kicad"))
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("chatgpt"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("rofi -show window"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("grim -t ppm - | satty --filename - --fullscreen"))
+hl.bind(
+	mainMod .. " + S",
+	hl.dsp.exec_cmd(
+		[[grim -t ppm -o "$(hyprctl activeworkspace -j | jq -r .monitor)" - | satty --filename - --fullscreen]]
+	)
+)
 hl.bind("Print", hl.dsp.exec_cmd("grim ~/Images/Screenshots/ss_$(date +%s).png"))
 hl.bind("CONTROL + SHIFT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" ~/"Images/Screenshots/ss_$(date +%s).png"]]))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"))
