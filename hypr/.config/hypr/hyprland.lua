@@ -21,7 +21,7 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
 	output = "",
-	mode = "preferred",
+	mode = "1920x1080@120",
 	position = "auto",
 	scale = "1",
 })
@@ -51,6 +51,9 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("mkdir -p ~/Images/Screenshots")
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("qs -c caelestia -n -d")
+	hl.exec_cmd("qs -c clock")
+	-- Hyprland ignores ~/.config/autostart, so set the RGB to white here
+	hl.exec_cmd("openrgb --noautoconnect --profile white")
 end)
 
 -------------------------------
