@@ -95,13 +95,15 @@ hl.config({
 
 		border_size = 2,
 
-		-- col = {
-		--     active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-		--     inactive_border = "rgba(595959aa)",
-		-- },
+		-- Tokyo Night: blue -> purple gradient, muted inactive
+		col = {
+			active_border = { colors = { "rgba(7aa2f7ff)", "rgba(bb9af7ff)" }, angle = 45 },
+			inactive_border = "rgba(414868aa)",
+		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-		resize_on_border = false,
+		resize_on_border = true,
+		extend_border_grab_area = 15, -- grab edges within 15px outside the border
 
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
@@ -140,7 +142,8 @@ hl.config({
 	},
 })
 
-dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
+-- Matugen borders disabled in favor of the static Tokyo Night colors above
+-- dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })

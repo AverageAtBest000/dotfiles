@@ -3,13 +3,13 @@ hl.config({
         col = {
             active_border = {
                 colors = {
-                    "rgba(b1c5ffff)",
-                    "rgba(c0c6ddff)"
+                    "rgba(a9c7ffff)",
+                    "rgba(bdc7dcff)"
                 },
                 angle = 45,
             },
 
-            inactive_border = "rgba(8f9099aa)",
+            inactive_border = "rgba(8e9099aa)",
         },
     },
 })
