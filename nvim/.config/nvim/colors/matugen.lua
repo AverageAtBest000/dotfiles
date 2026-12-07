@@ -117,6 +117,14 @@ c.base0d = tokens.Function or c.base0d
 c.base0e = tokens.Keyword or c.base0e
 local warning = ui["editorWarning.foreground"] or c.base0a
 
+-- Kitty applies background_opacity to any cell whose background equals its
+-- own background color, which Matugen makes identical to ours. Shift the blue
+-- channel by one step so nvim renders opaque (visually indistinguishable).
+do
+  local r, g, b = rgb(c.background)
+  c.background = string.format("#%02x%02x%02x", r, g, b < 255 and b + 1 or b - 1)
+end
+
 local function is_dark(hex)
   local r, g, b = rgb(hex)
   return 0.299 * r + 0.587 * g + 0.114 * b < 128
