@@ -72,3 +72,18 @@ export PATH="$PATH:$HOME/.local/bin"
 export PATH="$HOME/.local/npm/bin:$PATH"
 export ANDROID_HOME="$HOME/Android/Sdk"  # Android Studio default on Linux
 export PATH="$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools"
+
+# RGB control: `rgb off`
+rgb() {
+  case "$1" in
+    off)
+      openrgb --mode static --color 000000 >/dev/null 2>&1
+      openrgb --mode off >/dev/null 2>&1
+      echo "RGB off"
+      ;;
+    *)
+      echo "usage: rgb off"
+      return 1
+      ;;
+  esac
+}
