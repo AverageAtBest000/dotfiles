@@ -21,7 +21,7 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
 	output = "",
-	mode = "preferred",
+	mode = "1920x1080@120",
 	position = "auto",
 	scale = "1",
 })
@@ -48,8 +48,12 @@ hl.on("hyprland.start", function()
 	--   hl.exec_cmd(terminal)
 	--   hl.exec_cmd("nm-applet")
 	--   hl.exec_cmd("firefox")
+	hl.exec_cmd("mkdir -p ~/Images/Screenshots")
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("qs -c caelestia -n -d")
+	hl.exec_cmd("qs -c clock")
+	-- Hyprland ignores ~/.config/autostart, so set the RGB to white here
+	hl.exec_cmd("openrgb --noautoconnect --profile white")
 end)
 
 -------------------------------
@@ -91,13 +95,15 @@ hl.config({
 
 		border_size = 2,
 
-		-- col = {
-		--     active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-		--     inactive_border = "rgba(595959aa)",
-		-- },
+		-- Tokyo Night: blue -> purple gradient, muted inactive
+		col = {
+			active_border = { colors = { "rgba(7aa2f7ff)", "rgba(bb9af7ff)" }, angle = 45 },
+			inactive_border = "rgba(414868aa)",
+		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-		resize_on_border = false,
+		resize_on_border = true,
+		extend_border_grab_area = 15, -- grab edges within 15px outside the border
 
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
@@ -120,11 +126,14 @@ hl.config({
 			color = 0xee1a1a1a,
 		},
 
+		-- xray = true blurs against the wallpaper only and caches it, so
+		-- translucent windows stay cheap (big win on integrated graphics).
 		blur = {
 			enabled = true,
 			size = 5,
 			passes = 2,
 			vibrancy = 0.1696,
+			xray = true,
 		},
 	},
 
@@ -133,7 +142,8 @@ hl.config({
 	},
 })
 
-dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
+-- Matugen borders disabled in favor of the static Tokyo Night colors above
+-- dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
@@ -248,7 +258,7 @@ hl.device({
 	sensitivity = -0.5,
 })
 
----------------------    /* background: linear-gradient(
+---------------------
 
 ---- KEYBINDINGS ----
 ---------------------
@@ -260,21 +270,29 @@ hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("~/Code/Python/FairProject/tools/Zotero_linux-x86_64/zotero"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("obsidian"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("nvim"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(terminal .. " nvim"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("android-studio"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("discord"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("chatgpt"))
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("ghostty"))
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("GTK_THEME=TokyoNight-KiCad kicad"))
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("chatgpt"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("rofi -show window"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("grim -t ppm - | satty --filename - --fullscreen"))
-hl.bind(" + Print", hl.dsp.exec_cmd("grim Images/Screenshots/ss_$(date +%s).png"))
-hl.bind("CONTROL + SHIFT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" "Images/Screenshots/ss_$(date +%s).png"]]))
-hl.bind(mainMod .. "  + M", hl.dsp.exec_cmd("spotify"))
+hl.bind(
+	mainMod .. " + S",
+	hl.dsp.exec_cmd(
+		[[grim -t ppm -o "$(hyprctl activeworkspace -j | jq -r .monitor)" - | satty --filename - --fullscreen]]
+	)
+)
+hl.bind("Print", hl.dsp.exec_cmd("grim ~/Images/Screenshots/ss_$(date +%s).png"))
+hl.bind("CONTROL + SHIFT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" ~/"Images/Screenshots/ss_$(date +%s).png"]]))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"))
 
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 -- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
@@ -296,6 +314,9 @@ end
 -- Example special workspace (scratchpad)
 --hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- Show/hide the scratchpad and the Planify todo panel (they were unreachable before)
+hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + T", hl.dsp.workspace.toggle_special("todo"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -377,20 +398,6 @@ hl.window_rule({
 	no_focus = true,
 })
 
-hl.window_rule({
-	match = {
-		class = "firefox",
-	},
-	opacity = "0.90 override",
-})
-
--- Subtle Android Studio translucency; uses the existing compositor blur.
-hl.window_rule({
-	name = "android-studio-opacity",
-	match = { class = "^jetbrains-studio$" },
-	opacity = "0.92 override",
-})
-
 -- ===== PLANIFY TODO POPUP =====
 
 hl.window_rule({
@@ -417,6 +424,47 @@ hl.window_rule({
 
 -- ===== END PLANIFY TODO POPUP =====
 
+-- ===== FLOATING POPUPS / DIALOGS =====
+-- Make dialogs float centered on top instead of tiling next to their parent.
+
+-- Anything the app marks as modal (most "are you sure?" / settings dialogs)
+hl.window_rule({
+	name = "float-modal-dialogs",
+	match = { modal = true },
+	float = true,
+	center = true,
+})
+
+-- File pickers and common dialog titles (GTK/Qt/portal/Electron/Firefox)
+hl.window_rule({
+	name = "float-dialog-titles",
+	match = {
+		title = "^(Open|Save|Save As|Save File|Open File|Open Folder|Select|Choose|File Upload|Upload|Export|Import|Rename|Confirm|Properties|Preferences|Settings|Print|Library|Authentication Required|Delete|Replace|Copy|Move|Extract).*",
+	},
+	float = true,
+	center = true,
+})
+
+-- Utility apps / helpers that should always pop over
+hl.window_rule({
+	name = "float-utility-classes",
+	match = {
+		class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org.freedesktop.impl.portal.desktop.kde|hyprpolkitagent|org.kde.polkit-kde-authentication-agent-1|polkit-gnome-authentication-agent-1|pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|.blueman-manager-wrapped|org.kde.ark|file-roller|zenity|kdialog|satty)$",
+	},
+	float = true,
+	center = true,
+})
+
+-- Firefox picture-in-picture: float, pin across workspaces
+hl.window_rule({
+	name = "firefox-pip",
+	match = { title = "^Picture-in-Picture$" },
+	float = true,
+	pin = true,
+})
+
+-- ===== END FLOATING POPUPS / DIALOGS =====
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",
@@ -439,16 +487,6 @@ hl.window_rule({
 		class = "code",
 	},
 	opacity = "0.90",
-})
-
-hl.config({
-	decoration = {
-		blur = {
-			enabled = true,
-			size = 2,
-			passes = 2,
-		},
-	},
 })
 
 hl.device({

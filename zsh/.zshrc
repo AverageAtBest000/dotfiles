@@ -5,8 +5,9 @@ HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 bindkey -e
+source ~/.config/zsh/keybinds.zsh
 
-zstyle :compinstall filename '/home/averageatbest/.zshrc'
+zstyle :compinstall filename "$HOME/.zshrc"
 
 autoload -Uz compinit
 compinit
@@ -16,11 +17,12 @@ eval "$(starship init zsh)"
 
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source ~/.config/zsh/tokyonight.zsh
 
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
-export XDG_CACHED_HOME="$HOME/.cache"
-export XDG_STATE_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
 
 a() {
     local command="$1"
@@ -66,7 +68,22 @@ source ~/.config/zsh/functions/flashesp.zsh
 
 fastfetch
 # Created by `pipx` on 2026-08-30 21:08:54
-export PATH="$PATH:/home/averageatbest/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 export PATH="$HOME/.local/npm/bin:$PATH"
-export ANDROID_HOME=/Users/$USER/Library/Android/sdk
+export ANDROID_HOME="$HOME/Android/Sdk"  # Android Studio default on Linux
 export PATH="$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools"
+
+# RGB control: `rgb off`
+rgb() {
+  case "$1" in
+    off)
+      openrgb --mode static --color 000000 >/dev/null 2>&1
+      openrgb --mode off >/dev/null 2>&1
+      echo "RGB off"
+      ;;
+    *)
+      echo "usage: rgb off"
+      return 1
+      ;;
+  esac
+}

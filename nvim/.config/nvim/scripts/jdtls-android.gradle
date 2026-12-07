@@ -1,0 +1,133 @@
+// Gradle init script: generate Eclipse .project/.classpath files so jdtls can
+// understand an Android (FTC) Gradle project, which its Gradle importer cannot.
+//
+// Usage (from the project root):
+//   ./gradlew -I ~/.config/nvim/scripts/jdtls-android.gradle jdtlsClasspath
+//
+// Each Android module writes its resolved compile classpath to
+// build/jdtls/classpath.txt; the root task merges them into one Eclipse project
+// at the repository root containing every module's Java sources.
+
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.attributes.Attribute
+
+def artifactType = Attribute.of("artifactType", String)
+
+allprojects { p ->
+    p.plugins.withId("com.android.base") {
+        p.afterEvaluate {
+            def android = p.extensions.getByName("android")
+            def isApp = p.plugins.hasPlugin("com.android.application")
+            def outFile = p.layout.buildDirectory.file("jdtls/classpath.txt").get().asFile
+
+            // Library jars (AARs are unpacked to their classes.jar by AGP's transforms).
+            def libs = p.configurations.getByName("debugCompileClasspath").incoming.artifactView {
+                attributes { attribute(artifactType, "android-classes-jar") }
+                componentFilter { it instanceof ModuleComponentIdentifier }
+            }.files
+            def boot = android.bootClasspath
+            def srcDirs = android.sourceSets.main.java.srcDirs.findAll { it.exists() }
+            def buildDir = p.layout.buildDirectory.get().asFile
+            def rTask = isApp ? "processDebugResources" : "generateDebugRFile"
+
+            p.tasks.register("jdtlsModuleClasspath") {
+                // R.jar and BuildConfig are generated; build them so jdtls can see them.
+                dependsOn rTask
+                if (p.tasks.findByName("generateDebugBuildConfig")) dependsOn "generateDebugBuildConfig"
+                inputs.files(libs)
+                outputs.file(outFile)
+                doLast {
+                    def lines = []
+                    srcDirs.each { lines << "src\t${it.absolutePath}" }
+                    def genBuildConfig = new File(buildDir, "generated/source/buildConfig/debug")
+                    if (genBuildConfig.exists()) lines << "src\t${genBuildConfig.absolutePath}"
+                    def rJars = []
+                    def interm = new File(buildDir, "intermediates")
+                    if (interm.exists()) {
+                        interm.eachFileRecurse { f ->
+                            if (f.name == "R.jar" && f.path.contains("/debug/")) rJars << f
+                        }
+                    }
+                    rJars.each { lines << "lib\t${it.absolutePath}" }
+                    boot.each { lines << "boot\t${it.absolutePath}" }
+                    libs.files.each { lines << "lib\t${it.absolutePath}" }
+                    outFile.parentFile.mkdirs()
+                    outFile.text = lines.join("\n") + "\n"
+                }
+            }
+        }
+    }
+}
+
+rootProject { root ->
+    root.tasks.register("jdtlsClasspath") {
+        description = "Write .project/.classpath at the repo root for jdtls (Neovim)."
+        def androidProjects = root.allprojects.findAll { it != root }
+        // Resolved lazily, after every module has registered its task.
+        dependsOn { androidProjects.collect { it.tasks.findByName("jdtlsModuleClasspath") }.findAll { it != null } }
+        def rootDir = root.projectDir
+        def projectName = root.name
+        doLast {
+            def srcs = new LinkedHashSet<String>()
+            def boot = new LinkedHashSet<String>()
+            def libs = new LinkedHashSet<String>()
+            androidProjects.each { p ->
+                def f = new File(p.layout.buildDirectory.get().asFile, "jdtls/classpath.txt")
+                if (!f.exists()) return
+                f.eachLine { line ->
+                    def (kind, path) = line.split("\t", 2)
+                    if (kind == "src") srcs << path
+                    else if (kind == "boot") boot << path
+                    else libs << path
+                }
+            }
+            // Use one android.jar: the lowest compileSdk among modules (TeamCode's), so
+            // APIs newer than what the app actually compiles against show as errors.
+            def bootJar = boot.findAll { it.endsWith("android.jar") }.min { path ->
+                def m = path =~ /android-(\d+)/
+                m.find() ? (m.group(1) as int) : Integer.MAX_VALUE
+            }
+
+            def rel = { String path ->
+                def r = rootDir.toPath().relativize(new File(path).toPath()).toString()
+                r.startsWith("..") ? path : r
+            }
+            def esc = { String s -> s.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;") }
+
+            def cp = new StringBuilder()
+            cp << '<?xml version="1.0" encoding="UTF-8"?>\n<classpath>\n'
+            srcs.each { cp << "\t<classpathentry kind=\"src\" path=\"${esc(rel(it))}\"/>\n" }
+            // No JRE container: like Android Studio, compile against android.jar only, so
+            // desktop-only JDK APIs are reported as errors.
+            if (bootJar) cp << "\t<classpathentry kind=\"lib\" path=\"${esc(bootJar)}\"/>\n"
+            // Other boot entries, e.g. core-lambda-stubs.jar (LambdaMetafactory for lambdas).
+            boot.findAll { !it.endsWith("android.jar") }.each {
+                cp << "\t<classpathentry kind=\"lib\" path=\"${esc(it)}\"/>\n"
+            }
+            libs.each { cp << "\t<classpathentry kind=\"lib\" path=\"${esc(it)}\"/>\n" }
+            cp << '\t<classpathentry kind="output" path="build/jdtls-bin"/>\n</classpath>\n'
+            new File(rootDir, ".classpath").text = cp.toString()
+
+            new File(rootDir, ".project").text = """<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+\t<name>${esc(projectName)}</name>
+\t<comment>generated by jdtls-android.gradle</comment>
+\t<projects></projects>
+\t<buildSpec>
+\t\t<buildCommand><name>org.eclipse.jdt.core.javabuilder</name><arguments></arguments></buildCommand>
+\t</buildSpec>
+\t<natures><nature>org.eclipse.jdt.core.javanature</nature></natures>
+</projectDescription>
+"""
+            def settings = new File(rootDir, ".settings")
+            settings.mkdirs()
+            new File(settings, "org.eclipse.jdt.core.prefs").text = """eclipse.preferences.version=1
+org.eclipse.jdt.core.compiler.codegen.targetPlatform=1.8
+org.eclipse.jdt.core.compiler.compliance=1.8
+org.eclipse.jdt.core.compiler.source=1.8
+org.eclipse.jdt.core.compiler.release=disabled
+"""
+            println "jdtls: wrote .project/.classpath with ${srcs.size()} source dirs and ${libs.size()} libraries"
+        }
+    }
+}

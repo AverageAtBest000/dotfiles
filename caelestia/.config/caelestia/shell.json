@@ -2,31 +2,31 @@
   "appearance": {
     "font": {
       "headline": {
-        "family": "Nimbus Mono PS",
+        "family": "JetBrainsMono Nerd Font",
         "large": { "weight": 700 },
         "medium": { "weight": 700 },
         "small": { "weight": 700 }
       },
       "title": {
-        "family": "Nimbus Mono PS",
+        "family": "JetBrainsMono Nerd Font",
         "large": { "weight": 700 },
         "medium": { "weight": 700 },
         "small": { "weight": 700 }
       },
       "body": {
-        "family": "Nimbus Mono PS",
+        "family": "JetBrainsMono Nerd Font",
         "large": { "weight": 700 },
         "medium": { "weight": 700 },
         "small": { "weight": 700 }
       },
       "label": {
-        "family": "Nimbus Mono PS",
+        "family": "JetBrainsMono Nerd Font",
         "large": { "weight": 700 },
         "medium": { "weight": 700 },
         "small": { "weight": 700 }
       },
       "mono": {
-        "family": "Nimbus Mono PS",
+        "family": "JetBrainsMono Nerd Font",
         "large": { "weight": 700 },
         "medium": { "weight": 700 },
         "small": { "weight": 700 }
@@ -79,6 +79,6 @@
     "enabled": false
   },
   "sidebar": {
-    "enabled": false
+    "enabled": true
   }
 }
