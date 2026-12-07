@@ -10,6 +10,7 @@ grim
 hyprland
 inotify-tools
 kitty
+ghostty
 matugen
 nano
 neovim

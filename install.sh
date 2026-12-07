@@ -31,7 +31,7 @@ if pacman -Qq cachyos-hyprland-settings >/dev/null 2>&1; then
 fi
 
 echo ":: Linking configs with stow"
-STOW_PKGS=(hypr kitty nvim zsh rofi matugen caelestia git)
+STOW_PKGS=(hypr kitty ghostty nvim zsh rofi matugen caelestia git)
 for pkg in "${STOW_PKGS[@]}"; do
 	# Back up any real (non-symlink) files that would block stow
 	while IFS= read -r -d '' f; do
