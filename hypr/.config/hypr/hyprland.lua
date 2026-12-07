@@ -398,20 +398,6 @@ hl.window_rule({
 	no_focus = true,
 })
 
-hl.window_rule({
-	match = {
-		class = "firefox",
-	},
-	opacity = "0.90 override",
-})
-
--- Subtle Android Studio translucency; uses the existing compositor blur.
-hl.window_rule({
-	name = "android-studio-opacity",
-	match = { class = "^jetbrains-studio$" },
-	opacity = "0.92 override",
-})
-
 -- ===== PLANIFY TODO POPUP =====
 
 hl.window_rule({
@@ -437,6 +423,47 @@ hl.window_rule({
 })
 
 -- ===== END PLANIFY TODO POPUP =====
+
+-- ===== FLOATING POPUPS / DIALOGS =====
+-- Make dialogs float centered on top instead of tiling next to their parent.
+
+-- Anything the app marks as modal (most "are you sure?" / settings dialogs)
+hl.window_rule({
+	name = "float-modal-dialogs",
+	match = { modal = true },
+	float = true,
+	center = true,
+})
+
+-- File pickers and common dialog titles (GTK/Qt/portal/Electron/Firefox)
+hl.window_rule({
+	name = "float-dialog-titles",
+	match = {
+		title = "^(Open|Save|Save As|Save File|Open File|Open Folder|Select|Choose|File Upload|Upload|Export|Import|Rename|Confirm|Properties|Preferences|Settings|Print|Library|Authentication Required|Delete|Replace|Copy|Move|Extract).*",
+	},
+	float = true,
+	center = true,
+})
+
+-- Utility apps / helpers that should always pop over
+hl.window_rule({
+	name = "float-utility-classes",
+	match = {
+		class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org.freedesktop.impl.portal.desktop.kde|hyprpolkitagent|org.kde.polkit-kde-authentication-agent-1|polkit-gnome-authentication-agent-1|pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|.blueman-manager-wrapped|org.kde.ark|file-roller|zenity|kdialog|satty)$",
+	},
+	float = true,
+	center = true,
+})
+
+-- Firefox picture-in-picture: float, pin across workspaces
+hl.window_rule({
+	name = "firefox-pip",
+	match = { title = "^Picture-in-Picture$" },
+	float = true,
+	pin = true,
+})
+
+-- ===== END FLOATING POPUPS / DIALOGS =====
 
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
