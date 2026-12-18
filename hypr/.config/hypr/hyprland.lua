@@ -64,7 +64,8 @@ hl.on("hyprland.start", function()
 	--   hl.exec_cmd("firefox")
 	hl.exec_cmd("mkdir -p ~/Images/Screenshots")
 	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("qs -c caelestia -n -d")
+	-- build-shell.sh layers the dotfiles overrides onto the packaged shell first
+	hl.exec_cmd("bash ~/.config/caelestia/build-shell.sh; qs -c caelestia -n -d")
 	hl.exec_cmd("qs -c clock")
 	-- Hyprland ignores ~/.config/autostart, so set the RGB to white here
 	hl.exec_cmd("openrgb --noautoconnect --profile white")
