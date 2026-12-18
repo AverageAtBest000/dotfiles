@@ -136,7 +136,7 @@ hl.config({
 
 		shadow = {
 			enabled = true,
-			range = 4,
+			range = 12,
 			render_power = 3,
 			color = 0xee1a1a1a,
 		},
@@ -157,8 +157,14 @@ hl.config({
 	},
 })
 
--- Matugen borders disabled in favor of the static Tokyo Night colors above
--- dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
+-- Borders and shadow follow the wallpaper (Matugen); the Tokyo Night values
+-- above are the fallback if matugen_colors.lua is missing.
+local matugen_colors = os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua"
+local matugen_file = io.open(matugen_colors)
+if matugen_file then
+	matugen_file:close()
+	dofile(matugen_colors)
+end
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })

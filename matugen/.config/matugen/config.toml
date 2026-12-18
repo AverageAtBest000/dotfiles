@@ -47,3 +47,7 @@ post_hook = 'python3 ~/.config/matugen/scripts/sync-android-studio.py'
 [templates.obsidian]
 input_path = './templates/obsidian.css'
 output_path = '~/Obsidian Vault/Rover/.obsidian/snippets/matugen.css'
+
+[templates.rofi]
+input_path = './templates/rofi-colors.rasi'
+output_path = '~/.config/rofi/colors.rasi'

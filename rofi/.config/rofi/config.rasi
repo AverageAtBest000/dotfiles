@@ -29,16 +29,8 @@ configuration {
    Colors
    ------------------------- */
 
-* {
-    background:     #00000077;
-    background-alt: #11111177;
-
-    foreground:     #ffffff;
-    foreground-dim: #aaaaaa;
-
-    selected:       #18181877;
-    border-color:   #22222277;
-}
+/* Colours come from the wallpaper via Matugen (templates/rofi-colors.rasi). */
+@import "colors.rasi"
 
 
 /* -------------------------
@@ -56,10 +48,10 @@ window {
     transparency: "real";
     background-color: @background;
 
-    border: 1px;
+    border: 2px;
     border-color: @border-color;
 
-    border-radius: 0px;
+    border-radius: 10px;
 
     padding: 6px;
 }
@@ -97,7 +89,7 @@ inputbar {
 
 prompt {
     background-color: transparent;
-    text-color: @foreground;
+    text-color: @accent;
 }
 
 entry {
@@ -139,7 +131,7 @@ element {
     padding: 7px 10px;
 
     border: 0px;
-    border-radius: 0px;
+    border-radius: 8px;
 
     spacing: 10px;
 }
@@ -190,17 +182,17 @@ element alternate.urgent {
 
 element selected.normal {
     background-color: @selected;
-    text-color: @foreground;
+    text-color: @selected-fg;
 }
 
 element selected.active {
     background-color: @selected;
-    text-color: @foreground;
+    text-color: @selected-fg;
 }
 
 element selected.urgent {
     background-color: @selected;
-    text-color: @foreground;
+    text-color: @selected-fg;
 }
 
 
@@ -217,7 +209,7 @@ element-text {
 
 element selected element-text {
     background-color: transparent;
-    text-color: @foreground;
+    text-color: @selected-fg;
 }
 
 
