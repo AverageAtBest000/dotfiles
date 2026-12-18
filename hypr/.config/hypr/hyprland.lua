@@ -339,6 +339,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 -- Show/hide the scratchpad and the Planify todo panel (they were unreachable before)
 hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + T", hl.dsp.workspace.toggle_special("todo"))
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.workspace.toggle_special("kicad"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -418,6 +419,30 @@ hl.window_rule({
 	},
 
 	no_focus = true,
+})
+
+-- ===== KICAD PROJECT MANAGER =====
+-- Editors run inside the manager's process, so it must stay open; hide it instead.
+
+hl.window_rule({
+	name = "kicad-manager-hide",
+	match = {
+		class = "^kicad$",
+		title = "^.* — KiCad [0-9.]+$",
+	},
+	workspace = "special:kicad silent",
+})
+
+-- Editors launched from the hidden manager would open on special:kicad too
+-- (new windows land on the focused workspace). Send them to the monitor's
+-- normal workspace instead ("m+0" = its current regular workspace).
+hl.window_rule({
+	name = "kicad-editors-out-of-special",
+	match = {
+		class = "^kicad$",
+		title = "(Schematic|PCB|Symbol|Footprint) Editor",
+	},
+	workspace = "m+0",
 })
 
 -- ===== PLANIFY TODO POPUP =====
