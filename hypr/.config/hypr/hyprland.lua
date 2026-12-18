@@ -26,6 +26,20 @@ hl.monitor({
 	scale = "1",
 })
 
+-- Dell on the left, MSI on the right
+hl.monitor({
+	output = "HDMI-A-2",
+	mode = "1920x1080@120",
+	position = "0x0",
+	scale = "1",
+})
+hl.monitor({
+	output = "HDMI-A-1",
+	mode = "1920x1080@120",
+	position = "1920x0",
+	scale = "1",
+})
+
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
@@ -50,7 +64,8 @@ hl.on("hyprland.start", function()
 	--   hl.exec_cmd("firefox")
 	hl.exec_cmd("mkdir -p ~/Images/Screenshots")
 	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("qs -c caelestia -n -d")
+	-- build-shell.sh layers the dotfiles overrides onto the packaged shell first
+	hl.exec_cmd("bash ~/.config/caelestia/build-shell.sh; qs -c caelestia -n -d")
 	hl.exec_cmd("qs -c clock")
 	-- Hyprland ignores ~/.config/autostart, so set the RGB to white here
 	hl.exec_cmd("openrgb --noautoconnect --profile white")
@@ -121,7 +136,7 @@ hl.config({
 
 		shadow = {
 			enabled = true,
-			range = 4,
+			range = 12,
 			render_power = 3,
 			color = 0xee1a1a1a,
 		},
@@ -142,8 +157,14 @@ hl.config({
 	},
 })
 
--- Matugen borders disabled in favor of the static Tokyo Night colors above
--- dofile(os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua")
+-- Borders and shadow follow the wallpaper (Matugen); the Tokyo Night values
+-- above are the fallback if matugen_colors.lua is missing.
+local matugen_colors = os.getenv("HOME") .. "/.config/hypr/matugen_colors.lua"
+local matugen_file = io.open(matugen_colors)
+if matugen_file then
+	matugen_file:close()
+	dofile(matugen_colors)
+end
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
@@ -294,7 +315,8 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/planner/bin/planner"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
@@ -317,6 +339,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 -- Show/hide the scratchpad and the Planify todo panel (they were unreachable before)
 hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + T", hl.dsp.workspace.toggle_special("todo"))
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.workspace.toggle_special("kicad"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -396,6 +419,30 @@ hl.window_rule({
 	},
 
 	no_focus = true,
+})
+
+-- ===== KICAD PROJECT MANAGER =====
+-- Editors run inside the manager's process, so it must stay open; hide it instead.
+
+hl.window_rule({
+	name = "kicad-manager-hide",
+	match = {
+		class = "^kicad$",
+		title = "^.* — KiCad [0-9.]+$",
+	},
+	workspace = "special:kicad silent",
+})
+
+-- Editors launched from the hidden manager would open on special:kicad too
+-- (new windows land on the focused workspace). Send them to the monitor's
+-- normal workspace instead ("m+0" = its current regular workspace).
+hl.window_rule({
+	name = "kicad-editors-out-of-special",
+	match = {
+		class = "^kicad$",
+		title = "(Schematic|PCB|Symbol|Footprint) Editor",
+	},
+	workspace = "m+0",
 })
 
 -- ===== PLANIFY TODO POPUP =====

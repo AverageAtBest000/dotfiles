@@ -7,5 +7,5 @@ setImage() {
     local imagePath="$1"
 
     awww img "$imagePath"
-    matugen image "$imagePath"
+    matugen image --prefer saturation "$imagePath"
 }
