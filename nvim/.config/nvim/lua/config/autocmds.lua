@@ -22,3 +22,13 @@ vim.api.nvim_create_autocmd("Signal", {
     end
   end,
 })
+
+-- Show raw markdown: LazyVim sets conceallevel=2 globally, which hides
+-- code fences (```), link URLs, emphasis markers, etc. Disable it for markdown.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("markdown_no_conceal", { clear = true }),
+  pattern = { "markdown", "markdown.mdx" },
+  callback = function()
+    vim.opt_local.conceallevel = 0
+  end,
+})
