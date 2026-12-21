@@ -32,3 +32,25 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.conceallevel = 0
   end,
 })
+
+-- Show the diagnostic under the cursor in a float when the cursor rests on it
+-- (virtual_text is off in plugins/minimal-look.lua, so this is how to read errors).
+-- Delay is controlled by 'updatetime' (LazyVim default: 200ms).
+vim.api.nvim_create_autocmd("CursorHold", {
+  group = vim.api.nvim_create_augroup("diagnostic_hover", { clear = true }),
+  callback = function()
+    -- Don't clobber an already-open float (e.g. LSP hover from `K`)
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if vim.api.nvim_win_get_config(win).relative ~= "" then
+        return
+      end
+    end
+    vim.diagnostic.open_float(nil, {
+      scope = "cursor",
+      focus = false,
+      border = "rounded",
+      source = "if_many",
+      close_events = { "CursorMoved", "CursorMovedI", "InsertEnter", "BufLeave", "FocusLost" },
+    })
+  end,
+})
