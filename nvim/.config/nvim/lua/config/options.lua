@@ -11,3 +11,6 @@ vim.opt.cmdheight = 0
 vim.opt.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 vim.opt.scrolloff = 8
+
+-- Report mouse movement so <MouseMove> can show diagnostics on hover (see keymaps.lua)
+vim.opt.mousemoveevent = true
