@@ -1,6 +1,12 @@
-# dotfiles (CachyOS)
+<div align="center">
 
-Hyprland (Lua config) + Caelestia shell + matugen theming, managed with GNU Stow.
+# dotfiles
+
+My CachyOS desktop: Hyprland (Lua config), Caelestia shell and matugen theming, managed with GNU Stow.
+
+![CachyOS](https://img.shields.io/badge/CachyOS-1DC7B5?style=flat-square&logo=archlinux&logoColor=white) ![Hyprland](https://img.shields.io/badge/Hyprland-58E1FF?style=flat-square&logo=hyprland&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=flat-square&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-57A143?style=flat-square&logo=neovim&logoColor=white) ![GNU Stow](https://img.shields.io/badge/GNU_Stow-A42E2B?style=flat-square&logo=gnu&logoColor=white)
+
+</div>
 
 ## Fresh install
 
@@ -9,7 +15,7 @@ Hyprland (Lua config) + Caelestia shell + matugen theming, managed with GNU Stow
 
 ```bash
 sudo pacman -S --needed git
-git clone git@github.com:AverageAtBest000/dotfiles-cachyos ~/dotfiles
+git clone git@github.com:AverageAtBest000/dotfiles ~/dotfiles
 cd ~/dotfiles && ./install.sh
 ```
 
