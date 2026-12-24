@@ -2,3 +2,5 @@
 # Install by hand with paru: discord, spotify (or spotify-launcher),
 # planify, hyprlauncher, android-studio, chatgpt desktop client.
 # Zotero is run from ~/Code/Python/FairProject/tools (not packaged).
+# The desktop clock (quickshell/) uses the Anurati font by Emmeran Richard;
+# download it and put it in ~/.local/share/fonts.
