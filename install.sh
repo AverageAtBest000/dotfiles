@@ -31,10 +31,10 @@ if pacman -Qq cachyos-hyprland-settings >/dev/null 2>&1; then
 fi
 
 echo ":: Linking configs with stow"
-STOW_PKGS=(hypr kitty ghostty nvim zsh rofi matugen caelestia quickshell git)
+STOW_PKGS=(hypr kitty ghostty nvim zsh rofi matugen caelestia quickshell kicad git)
 # Keep these as real directories: programs write their own files next to ours,
 # and stow would otherwise link the whole directory into this repo.
-mkdir -p ~/.config/quickshell
+mkdir -p ~/.config/quickshell ~/.config/kicad/10.0/colors ~/.themes ~/.local/share/applications
 for pkg in "${STOW_PKGS[@]}"; do
 	# Back up any real (non-symlink) files that would block stow
 	while IFS= read -r -d '' f; do
@@ -48,6 +48,10 @@ for pkg in "${STOW_PKGS[@]}"; do
 	done < <(find "$pkg" \( -type f -o -type l \) -print0)
 	stow --target="$HOME" "$pkg"
 done
+
+# KiCad rewrites these on exit (window state, recent projects), so they are
+# copied once instead of linked. Existing settings are left alone.
+cp --update=none kicad-settings/*.json ~/.config/kicad/10.0/
 
 if [ "$(basename "${SHELL:-}")" != "zsh" ]; then
 	echo ":: Setting zsh as login shell"

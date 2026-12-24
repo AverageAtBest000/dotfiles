@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "KiCad") (type "Table") (uri "/usr/share/kicad/template/sym-lib-table") (options "") (descr "KiCad Default Libraries"))
+	(lib (name "my_parts") (type "KiCad") (uri "${MY_LIBS}/symbols/my_parts.kicad_sym") (options "") (descr "Personal downloaded symbols"))
+)
